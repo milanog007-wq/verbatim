@@ -169,7 +169,9 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
   <label class="chk"><input type="checkbox" id="oPreview"> Instant grey preview while I talk (Chrome)</label>
   <h3>Slang &amp; sound spelling</h3>
   <label class="chk"><input type="checkbox" id="oPhon"> Write what I actually said, not the "correct" word</label>
-  <div class="row"><label for="oMine">My words <em>spelled my way</em></label><textarea id="oMine" rows="4" style="width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px;font:16px/1.4 inherit;color:inherit"></textarea>
+  <label class="chk"><input type="checkbox" id="oBuiltin"> Use the built-in slang dictionary (<span id="slangN"></span> words)</label>
+  <details style="margin:4px 0 8px"><summary class="note" style="cursor:pointer;min-height:32px">See the built-in words</summary><p class="note" id="slangList" style="line-height:1.7"></p></details>
+  <div class="row"><label for="oMine">My own words <em>added on top, spelled my way</em></label><textarea id="oMine" rows="3" placeholder="e.g. your friends' nicknames, words you say a lot" style="width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px;font:16px/1.4 inherit;color:inherit"></textarea>
   <p class="note">When what it hears sounds like one of these, it uses your spelling. Words it spells purely by sound get a <span class="ph">dotted underline</span>.</p></div>
   <h3>Transcriber</h3>
   <div class="row"><label for="oModel">Model</label><select id="oModel">
@@ -194,10 +196,11 @@ const median = a => { if(!a.length) return NaN; const b=[...a].sort((x,y)=>x-y),
 const isAndroid = /Android/i.test(navigator.userAgent);
 
 /* ---------- settings ---------- */
-const DEF = {shout:9, quiet:7, emph:5, stretch:true, pause:true, acut:false, preview:!isAndroid, model:'onnx-community/whisper-base_timestamped', lang:'english', gpu:false, phon:true,
-  mywords:'bruh, bro, cuh, finna, tryna, boutta, gonna, wanna, gotta, kinda, sorta, lemme, gimme, y\'all, ain\'t, ion, deadass, lowkey, highkey, nah, naw, yuh, yeah, yo, fr, ong, bet, sus, cap, dawg, fam, shawty, wassup, aight, ight, nuh-uh, uh-huh, mhm, hmm, ayo'};
+const DEF = {shout:9, quiet:7, emph:5, stretch:true, pause:true, acut:false, preview:!isAndroid, model:'onnx-community/whisper-base_timestamped', lang:'english', gpu:false, phon:true, builtin:true, mywords:''};
 let S = {...DEF};
 try { Object.assign(S, JSON.parse(localStorage.getItem('vb.settings')||'{}')); } catch(e) {}
+if(/^bruh, bro, cuh, finna/.test(S.mywords || '')) S.mywords = ''; // old starter list now lives in the built-in dictionary
+if(S.builtin === undefined) S.builtin = true;
 const saveS = () => { try { localStorage.setItem('vb.settings', JSON.stringify(S)); } catch(e) {} };
 let BASE = null; // {L, P, dpc, n}
 try { BASE = JSON.parse(localStorage.getItem('vb.base')||'null'); } catch(e) {}
@@ -425,7 +428,7 @@ function wordFeats(x, s, e){
 function phon(t){
   let x = t.toLowerCase().replace(/[^a-z]/g, '');
   x = x.replace(/ough/g,'o').replace(/augh/g,'o').replace(/gh/g,'').replace(/ph/g,'f').replace(/ck/g,'k').replace(/c(?=[eiy])/g,'s').replace(/[cq]/g,'k')
-       .replace(/x/g,'ks').replace(/z/g,'s').replace(/^wh/,'w').replace(/^kn/,'n').replace(/^wr/,'r').replace(/tion/g,'shn')
+       .replace(/tch/g,'ch').replace(/x/g,'ks').replace(/z/g,'s').replace(/^wh/,'w').replace(/^kn/,'n').replace(/^wr/,'r').replace(/tion/g,'shn')
        .replace(/(ee|ea|ie)/g,'i').replace(/oo/g,'u').replace(/ou/g,'u').replace(/uh$|ah$/,'a').replace(/y$/,'i');
   if(x.length > 3) x = x.replace(/e$/, '');
   return x.replace(/(.)\1+/g, '$1');
@@ -434,7 +437,10 @@ function lev(a, b){ const m = a.length, n = b.length; if(!m || !n) return Math.m
   for(let i = 1; i <= m; i++){ const q = [i]; for(let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j-1] + 1, p[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); p = q; } return p[n]; }
 const pd = (a, b) => { const x = phon(a), y = phon(b); return lev(x, y) / Math.max(1, x.length, y.length); };
 const sylls = t => (t.toLowerCase().replace(/e\b/g, '').match(/[aeiouy]+/g) || []).length || 1;
-const myWords = () => S.mywords.split(/[,\n]+/).map(w => w.trim()).filter(Boolean);
+// built-in slang dictionary: everyday slang of the last ~30 years, Gen Z / Gen Alpha, hip-hop, Chicago, and squished-together words
+const SLANG = 'whatchu whatcha gotcha betcha dontcha doncha wontcha didja didcha wouldja couldja shouldja getcha letcha meetcha gotchu gonna finna fixin tryna boutta imma lemme gimme dunno idunno iono ion kinda sorta outta lotta alotta lotsa gotta hafta hasta oughta useta supposta needa wanna coulda shoulda woulda mighta musta cuppa c\'mon y\'all ain\'t innit nah naw nope yep yup yeah yea yuh ya yer \'em \'cause cuz cus coz bc til prolly probly lil ol\' ole fo fa sho fasho foshizzle nuff dat dis dem dey dose wit wif ova uh-huh nuh-uh mhm hmm ugh ew ayy ayo ay yo yoo yas sup wassup whaddup wuddup wuzzup aight ight ard bet word facts fax deadass dead ong onb frfr fr ngl tbh fam homie homeboy homegirl homies dawg dog bro bruh bruv blud bredren cuh cuzzo sis bestie besties bff bae boo shawty shorty mans mane unc auntie twin gang jit joe foenem foenems opp opps lowkey highkey sus cap capping cappin no-cap bussin bussing rizz rizzler rizzed unrizzable delulu skibidi gyatt mid slay slayed slaying ate periodt period yeet yeeted simp simping goat goated drip drippy drippin vibe vibes vibing vibin valid based ratio cheugy iykyk boujee bougie extra savage salty shade shady tea spill stan stanning snatched sheesh sksksk lit litty turnt turnup ratchet thot basic fleek onfleek yolo totes cray cray-cray amazeballs adorbs obvi probs whatevs jelly hangry adulting ghosted ghosting finsta bling crunk holla hollaback hella fly dope tight wack phat sick sweet legit fosho gnarly rad tubular homeslice cooked chopped gagged washed aura mog mogged mogging sigma glaze glazing glazed mewing fanum ohio chud bop crashout crashing tweakin tweaking buggin bugging geeked fye fire steppin stepping trippin tripping flexin flexing flex finesse finessed swag swagger swaggy pressure stank stanky skrrt brr purr slaps slapping banger sending sent unalive npc rent-free ick icky beige yap yapping yapper glow glowup gyatdamn huzz bruzz looksmaxxing maxxing grindset bussdown iced icy guap racks bands bread paper cheddar stacks hunnid hunnids hunned tho bout thru cept prob def'.split(' ');
+const SLANG_SET = new Set(SLANG);
+const myWords = () => [...new Set([...(S.builtin ? SLANG : []), ...S.mywords.split(/[,\n]+/).map(w => w.trim().toLowerCase()).filter(Boolean)])];
 function mergeHeard(ws, cs){
   if(!cs || !cs.length || !S.phon) return ws;
   const map = ws.map(w => {
@@ -454,10 +460,17 @@ function mergeHeard(ws, cs){
     const firstCap = /^[A-Z]/.test(said) && !/^I\b/.test(said);
     const fit = pd(heard, bareSaid);
     let pick = null, how = '';
-    if(heard.length >= 2 && fit > 0.2){
+    // dropped g: "nothing" said as "nothin'"
+    if(grp.length === 1 && /ing$/.test(bareSaid) && /[ie]n$/.test(heard) && pd(heard.replace(/[ie]n$/, 'ing'), bareSaid) <= 0.25){ pick = said.replace(/[.,!?;:]+$/, '').replace(/g$/, "'"); how = 'mine'; }
+    else if(heard.length >= 2 && fit > 0.2){
       let m = null, md = 1;
-      for(const w of mine){ const dd = pd(heard, w); if(dd < md){ md = dd; m = w; } }
-      if(m && md <= 0.34 && md < fit - 0.1 && m.toLowerCase() !== bareSaid){ pick = m; how = 'mine'; }
+      for(const w of mine){ const dd = pd(heard, w); if(dd < md || (dd === md && m && w.length < m.length)){ md = dd; m = w; } }
+      const saidIsSlang = mine.includes(bareSaid);
+      // short slang words (bet, lit, dat…) need a clean sound match so real words don't get swapped
+      const pm = m ? phon(m) : '';
+      const shortOk = !m || pm.length > 3 || saidIsSlang || (md === 0 && (fit >= 0.75 || sylls(bareSaid) > sylls(heard) || phon(bareSaid).includes(pm)));
+      const fuzzyOk = md === 0 || pm.length >= 5; // only long words may match loosely
+      if(m && shortOk && fuzzyOk && md <= 0.34 && md < fit - 0.1 && m !== bareSaid){ pick = m; how = 'mine'; }
       else if(fit > 0.6 && sylls(bareSaid) > sylls(heard)){ pick = heard; how = 'ph'; }
     }
     if(pick){
@@ -827,7 +840,7 @@ const bind = () => {
   $('vShout').textContent = `${S.shout} dB louder than normal`; $('vQuiet').textContent = `${S.quiet} dB quieter than normal`;
   $('vEmph').textContent = ['off-ish','very picky','picky','picky','steady','balanced','balanced','eager','eager','very eager','max'][S.emph];
   $('oStretch').checked = S.stretch; $('oPause').checked = S.pause; $('oAcut').checked = S.acut; $('oPreview').checked = S.preview;
-  $('oPhon').checked = S.phon; if(document.activeElement !== $('oMine')) $('oMine').value = S.mywords;
+  $('oPhon').checked = S.phon; $('oBuiltin').checked = S.builtin; $('slangN').textContent = SLANG.length; if(!$('slangList').textContent) $('slangList').textContent = SLANG.join(', '); if(document.activeElement !== $('oMine')) $('oMine').value = S.mywords;
   $('oModel').value = S.model; $('oLang').value = S.lang; $('oGpu').checked = S.gpu;
   $('baseNote').textContent = BASE ? `Your normal voice is learned from ${BASE.n} words so far.` : 'It hasn\'t learned your normal voice yet. It starts after your first entry.';
 };
@@ -837,6 +850,7 @@ $('sQuiet').oninput = e => { S.quiet = +e.target.value; live(); };
 $('sEmph').oninput = e => { S.emph = +e.target.value; live(); };
 [['oStretch','stretch'],['oPause','pause'],['oAcut','acut'],['oPreview','preview']].forEach(([id, k]) => $(id).onchange = e => { S[k] = e.target.checked; live(); });
 $('oPhon').onchange = e => { S.phon = e.target.checked; saveS(); bind(); };
+$('oBuiltin').onchange = e => { S.builtin = e.target.checked; saveS(); bind(); };
 $('oMine').oninput = e => { S.mywords = e.target.value; saveS(); };
 $('oModel').onchange = e => { S.model = e.target.value; saveS(); engine.restart(); };
 $('oGpu').onchange = e => { S.gpu = e.target.checked; saveS(); engine.restart(); };
