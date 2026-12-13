@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verbatim</title>
+<meta name="theme-color" content="#111317">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400;1,7..72,700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f6f8,#0f1115);--card:light-dark(#ffffff,#181b21);--ink:light-dark(#111317,#ecedef);--mut:light-dark(#646a73,#9aa0a8);--line:light-dark(#e2e4e8,#262a31);--rec:#ff3b30;--loud:#ff3b30;--soft:light-dark(#5b7c99,#8fb0cc);--emph:light-dark(#111317,#ffffff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:210px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--soft);outline-offset:2px}
+h1,h2{font-family:"Space Grotesk",sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px 0 10px}
+header .wrap{display:flex;align-items:center;gap:12px}
+header h1{font-size:34px;flex:1}
+header h1 span{color:var(--rec)}
+.icon{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:20px}
+.tag{color:var(--mut);margin:4px 0 0;font-size:15px}
+</style>
+<header><div class="wrap">
+  <button class="icon hide" id="back" aria-label="Back to journal">←</button>
+  <div style="flex:1"><h1 id="hd">Verbatim<span>.</span></h1><p class="tag" id="sub">Talk. It writes down how you said it.</p></div>
+  <button class="icon" id="gear" aria-label="Settings">⚙</button>
+</div></header>
+
+<style>
+#list{display:grid;gap:12px;padding-top:8px}
+.ent{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;width:100%}
+.ent b{display:block;font-size:17px;margin-bottom:2px}
+.ent small{color:var(--mut)}
+.ent p{margin:8px 0 0;font-family:Literata,serif;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:22px}
+.empty h2{font-size:24px;margin-bottom:12px}
+.legend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 14px;align-items:baseline}
+.legend dt{color:var(--mut);font-size:14px}
+.legend dd{margin:0;font-family:Literata,serif;font-size:18px}
+</style>
+<main class="wrap">
+<section id="listView">
+  <div id="list"></div>
+</section>
+
+<style>
+#entryView{padding-top:6px}
+#title{width:100%;border:0;background:none;font:700 26px/1.15 "Space Grotesk",sans-serif;padding:4px 0}
+#title:focus{outline:none;border-bottom:2px solid var(--line)}
+#meta{color:var(--mut);font-size:14px;margin:2px 0 14px}
+#text{font-family:Literata,serif;font-size:20px;line-height:1.75;min-height:22vh;overflow-wrap:anywhere;white-space:pre-wrap}
+#text[contenteditable=true]{outline:2px dashed var(--line);border-radius:8px;padding:8px}
+#text p{margin:0 0 .9em}
+.wd{border-radius:4px;transition:background .2s}
+.wd.on{background:light-dark(#ffe9a8,#4a3d12)}
+.q{font-size:.8em}
+.w{font-size:.66em;opacity:.72;letter-spacing:.03em}
+.cap{color:var(--loud);letter-spacing:.01em}
+b.wd,b .wd{font-weight:700;color:var(--emph)}
+.ph{text-decoration:underline dotted;text-decoration-color:var(--mut);text-underline-offset:4px}
+.pend{display:inline-block;color:var(--mut);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+#draft{color:var(--mut);font-style:italic;font-family:Literata,serif;min-height:1.6em;margin-top:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.btn.warn{color:var(--rec)}
+#stripBox{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+#stripBox h2{font-size:15px;margin-bottom:6px}
+#strip{width:100%;height:90px;display:block}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:6px}
+.keys i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;font-style:normal}
+audio{width:100%;margin-top:12px}
+</style>
+<section id="entryView" class="hide">
+  <input id="title" placeholder="Untitled entry" aria-label="Entry title">
+  <div id="meta"></div>
+  <div id="text"></div>
+  <div id="draft"></div>
+  <div id="stripBox" class="hide">
+    <h2>Your voice, word by word</h2>
+    <canvas id="strip"></canvas>
+    <div class="keys"><span><i style="background:var(--loud)"></i>LOUD</span><span><i style="background:var(--emph)"></i>emphasis</span><span><i style="background:var(--soft)"></i>quiet / whisper</span><span><i style="background:var(--line)"></i>normal</span><span>— line = your normal voice</span></div>
+  </div>
+  <audio id="player" controls class="hide"></audio>
+  <div class="bar" id="tools">
+    <button class="btn" id="copy">Copy</button>
+    <button class="btn" id="dl">Download</button>
+    <button class="btn" id="edit">Edit text</button>
+    <button class="btn" id="more">Keep talking</button>
+    <button class="btn warn" id="del">Delete</button>
+  </div>
+</section>
+</main>
+
+<style>
+#dock{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
+#dock .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+#status{font-size:14px;color:var(--mut);min-height:1.4em}
+#status b{color:var(--ink)}
+.meter{position:relative;height:30px;border-radius:9px;overflow:hidden;display:grid;grid-template-columns:30% 45% 25%;font-size:12px;margin-top:6px}
+.meter span{display:grid;place-items:center}
+.meter .z1{background:light-dark(#dde7f0,#1c2a36);color:var(--soft)}
+.meter .z2{background:light-dark(#eceef1,#22262d);color:var(--mut)}
+.meter .z3{background:light-dark(#ffe1df,#3a1715);color:var(--loud);font-weight:700}
+#needle{position:absolute;top:0;bottom:0;width:4px;border-radius:2px;background:var(--ink);left:50%;transition:left .08s linear}
+#rec{width:76px;height:76px;border-radius:50%;border:0;background:var(--rec);color:#fff;font:700 15px "Space Grotesk";box-shadow:0 0 0 0 rgba(255,59,48,.35);transition:box-shadow .08s}
+#rec.live{border-radius:22px}
+.subrow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.subrow .btn{min-height:40px;font-size:14px;padding:0 12px}
+#prog{height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--soft)}
+</style>
+<div id="dock"><div class="wrap">
+  <div>
+    <div id="status">Tap the red button and start talking.</div>
+    <div id="prog" class="hide"><i></i></div>
+    <div class="meter" aria-hidden="true"><span class="z1">whisper</span><span class="z2">normal</span><span class="z3">LOUD</span><div id="needle"></div></div>
+    <div class="subrow"><button class="btn" id="imp">Transcribe a recording</button><input type="file" id="file" accept="audio/*,video/*" class="hide"></div>
+  </div>
+  <button id="rec" aria-label="Start recording">REC</button>
+</div></div>
+
+<style>
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;align-items:end;z-index:5}
+#sheet>div{background:var(--card);border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:20px 0 28px}
+#sheet h2{font-size:24px;margin-bottom:12px}
+#sheet h3{font-size:16px;margin:20px 0 8px}
+.row{display:grid;gap:4px;margin:12px 0}
+.row label{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.row label em{font-style:normal;color:var(--mut)}
+input[type=range]{width:100%;height:32px;accent-color:var(--rec)}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--rec)}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<div id="sheet" class="hide"><div><div class="wrap">
+  <h2>How it reads your voice</h2>
+  <dl class="legend">
+    <dt>Yelling</dt><dd><span class="cap">CAPITALS</span></dd>
+    <dt>Quiet</dt><dd><span class="q">smaller letters</span></dd>
+    <dt>Whispering</dt><dd><span class="w">tiny faded letters</span></dd>
+    <dt>Leaning on a word</dt><dd><i>italic</i> → <b>bold</b></dd>
+    <dt>Cut yourself off</dt><dd>I was go— going</dd>
+    <dt>Dragging a word out</dt><dd>a looooong time</dd>
+    <dt>Slang</dt><dd>bruh, cuh, finna (kept)</dd>
+    <dt>Long pause</dt><dd>and then … nothing</dd>
+  </dl>
+  <h3>Sensitivity</h3>
+  <div class="row"><label for="sShout">Yelling starts at <em id="vShout"></em></label><input type="range" id="sShout" min="4" max="16" step="0.5"></div>
+  <div class="row"><label for="sQuiet">Quiet starts at <em id="vQuiet"></em></label><input type="range" id="sQuiet" min="3" max="14" step="0.5"></div>
+  <div class="row"><label for="sEmph">Emphasis detection <em id="vEmph"></em></label><input type="range" id="sEmph" min="0" max="10" step="1"></div>
+  <label class="chk"><input type="checkbox" id="oStretch"> Spell out dragged words (looooong)</label>
+  <label class="chk"><input type="checkbox" id="oPause"> Show long pauses as … and new paragraphs</label>
+  <label class="chk"><input type="checkbox" id="oAcut"> Guess cut-offs from the sound too (experimental)</label>
+  <label class="chk"><input type="checkbox" id="oPreview"> Instant grey preview while I talk (Chrome)</label>
+  <h3>Slang &amp; sound spelling</h3>
+  <label class="chk"><input type="checkbox" id="oPhon"> Write what I actually said, not the "correct" word</label>
+  <div class="row"><label for="oMine">My words <em>spelled my way</em></label><textarea id="oMine" rows="4" style="width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px;font:16px/1.4 inherit;color:inherit"></textarea>
+  <p class="note">When what it hears sounds like one of these, it uses your spelling. Words it spells purely by sound get a <span class="ph">dotted underline</span>.</p></div>
+  <h3>Transcriber</h3>
+  <div class="row"><label for="oModel">Model</label><select id="oModel">
+    <option value="onnx-community/whisper-base_timestamped">Fast: whisper base (~150 MB, good on phones)</option>
+    <option value="onnx-community/whisper-small_timestamped">Accurate: whisper small (~600 MB, PC)</option>
+  </select></div>
+  <div class="row"><label for="oLang">Language</label><select id="oLang">
+    <option value="english">English</option><option value="serbian">Serbian</option><option value="auto">Detect automatically</option>
+  </select></div>
+  <label class="chk"><input type="checkbox" id="oGpu"> Use the graphics card (faster, experimental)</label>
+  <p class="note">Everything runs on this device. Your voice and your diary never leave it. The model downloads once.</p>
+  <p class="note" id="baseNote"></p>
+  <div class="bar"><button class="btn" id="resetBase">Re-learn my normal voice</button><button class="btn" id="expAll">Download whole diary</button><button class="btn" id="close">Done</button></div>
+</div></div></div>
+
+<script>
+{
+const SR = 16000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const median = a => { if(!a.length) return NaN; const b=[...a].sort((x,y)=>x-y), m=b.length>>1; return b.length%2?b[m]:(b[m-1]+b[m])/2; };
+const isAndroid = /Android/i.test(navigator.userAgent);
+
+/* ---------- settings ---------- */
+const DEF = {shout:9, quiet:7, emph:5, stretch:true, pause:true, acut:false, preview:!isAndroid, model:'onnx-community/whisper-base_timestamped', lang:'english', gpu:false, phon:true,
+  mywords:'bruh, bro, cuh, finna, tryna, boutta, gonna, wanna, gotta, kinda, sorta, lemme, gimme, y\'all, ain\'t, ion, deadass, lowkey, highkey, nah, naw, yuh, yeah, yo, fr, ong, bet, sus, cap, dawg, fam, shawty, wassup, aight, ight, nuh-uh, uh-huh, mhm, hmm, ayo'};
+let S = {...DEF};
+try { Object.assign(S, JSON.parse(localStorage.getItem('vb.settings')||'{}')); } catch(e) {}
+const saveS = () => { try { localStorage.setItem('vb.settings', JSON.stringify(S)); } catch(e) {} };
+let BASE = null; // {L, P, dpc, n}
+try { BASE = JSON.parse(localStorage.getItem('vb.base')||'null'); } catch(e) {}
+const saveBase = () => { try { localStorage.setItem('vb.base', JSON.stringify(BASE)); } catch(e) {} };
+
+/* ---------- storage ---------- */
+let dbp = null;
+function idb(){
+  if(dbp) return dbp;
+  dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('verbatim', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('entries', {keyPath:'id'}); r.result.createObjectStore('audio', {keyPath:'id'}); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+async function tx(store, mode, fn){
+  try {
+    const d = await idb();
+    return await new Promise((res, rej) => { const t = d.transaction(store, mode); const q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); });
+  } catch(e) { console.warn('storage', e); return null; }
+}
+const putEntry = e => tx('entries','readwrite', s => s.put(e));
+const getEntries = () => tx('entries','readonly', s => s.getAll());
+const delEntry = id => Promise.all([tx('entries','readwrite', s => s.delete(id)), tx('audio','readwrite', s => s.delete(id))]);
+const putAudio = (id, blob) => tx('audio','readwrite', s => s.put({id, blob}));
+const getAudio = id => tx('audio','readonly', s => s.get(id));
+
+/* ---------- transcription engine (on-device Whisper in a worker) ---------- */
+const WORKER_SRC = `
+import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+env.allowLocalModels = false;
+let loading = null, key = '', ctcLoading = null;
+const prog = p => postMessage({type:'progress', p:{status:p.status, file:p.file, loaded:p.loaded, total:p.total}});
+function loadCtc(){
+  if(!ctcLoading) ctcLoading = (async () => {
+    const p = await pipeline('automatic-speech-recognition', 'Xenova/wav2vec2-base-960h', {device:'wasm', dtype:'q8', progress_callback:prog});
+    const v = p.tokenizer.get_vocab(), tab = [];
+    for(const [k, id] of (v instanceof Map ? v : Object.entries(v))) tab[id] = k;
+    return {p, tab};
+  })().catch(e => { ctcLoading = null; throw e; });
+  return ctcLoading;
+}
+// spells what it hears, letter by letter, with no dictionary; also times every letter
+async function ctcRun(audio){
+  const {p, tab} = await loadCtc();
+  const out = await p.model(await p.processor(audio));
+  const L = out.logits, T = L.dims[1], V = L.dims[2], d = L.data, fd = audio.length / 16000 / T;
+  const words = []; let w = null, prev = -1;
+  for(let t = 0; t < T; t++){
+    let id = 0, b = -Infinity; for(let k = 0; k < V; k++){ const x = d[t*V + k]; if(x > b){ b = x; id = k; } }
+    if(id === prev){ if(w) w.e = t + 1; continue; }
+    prev = id; const tok = tab[id] || '';
+    if(tok === '|'){ if(w){ words.push(w); w = null; } continue; }
+    if(!tok || tok[0] === '<') continue;
+    if(!w) w = {c:[], s:t, e:t + 1};
+    w.c.push([tok.toLowerCase(), t]); w.e = t + 1;
+  }
+  if(w) words.push(w);
+  return words.map(w => ({t:w.c.map(c => c[0]).join(''), s:w.s*fd, e:w.e*fd, runs:w.c.map((c, i) => [c[0], ((i + 1 < w.c.length ? w.c[i+1][1] : w.e) - c[1])*fd])}));
+}
+function load(o){
+  const k = o.model + '|' + o.gpu;
+  if(loading && key === k) return loading;
+  key = k;
+  loading = (async () => {
+    const tries = [];
+    if(o.gpu) tries.push({device:'webgpu', dtype:{encoder_model:'fp32', decoder_model_merged:'fp32'}});
+    tries.push({device:'wasm', dtype:{encoder_model:'fp32', decoder_model_merged:'q8'}}, {device:'wasm', dtype:'fp32'});
+    let err;
+    for(const t of tries){
+      try { const p = await pipeline('automatic-speech-recognition', o.model, {...t, progress_callback:prog}); postMessage({type:'ready', device:t.device}); return p; }
+      catch(e){ err = e; }
+    }
+    loading = null; throw err;
+  })();
+  return loading;
+}
+self.onmessage = async (e) => {
+  const m = e.data;
+  try {
+    if(m.opts.phon) loadCtc().catch(() => {});
+    const asr = await load(m.opts);
+    if(m.type !== 'run') return;
+    const kw = {return_timestamps:'word'};
+    if(m.opts.lang && m.opts.lang !== 'auto'){ kw.language = m.opts.lang; kw.task = 'transcribe'; }
+    const out = await asr(m.audio, kw);
+    const words = (out.chunks || []).map(c => ({t:c.text, s:c.timestamp[0], e:c.timestamp[1]}));
+    let ctc = null;
+    if(m.opts.phon){ try { ctc = await ctcRun(m.audio); } catch(e){ ctc = null; } }
+    postMessage({type:'result', id:m.id, words, ctc});
+  } catch(err){ postMessage({type:'error', id:m.id, msg:String(err && err.message || err)}); }
+};`;
+
+const engine = {
+  w:null, jobs:new Map(), n:0, ready:false, files:{},
+  opts(){ return {model:S.model, gpu:S.gpu, lang:S.lang, phon:S.phon && S.lang === 'english'}; }, // sound-spelling listener is English-only
+  start(){
+    if(window.VERBATIM_ENGINE) { this.ready = true; return; }
+    if(this.w) return;
+    this.w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], {type:'text/javascript'})), {type:'module'});
+    this.w.onmessage = e => this.msg(e.data);
+    this.w.onerror = e => setStatus('Transcriber failed to start: ' + (e.message || 'check your connection'));
+    this.w.postMessage({type:'load', opts:this.opts()});
+  },
+  restart(){ if(this.w){ this.w.terminate(); this.w = null; } this.ready = false; this.files = {}; this.start(); },
+  msg(m){
+    if(m.type === 'progress'){
+      if(m.p.file && m.p.total){ this.files[m.p.file] = [m.p.loaded||0, m.p.total]; }
+      const v = Object.values(this.files), L = v.reduce((a,x)=>a+x[0],0), T = v.reduce((a,x)=>a+x[1],0);
+      if(!this.ready && T){ $('prog').classList.remove('hide'); $('prog').firstChild.style.width = (100*L/T).toFixed(1)+'%'; setStatus(`Downloading the transcriber (one time): <b>${(L/1e6).toFixed(0)} / ${(T/1e6).toFixed(0)} MB</b>`, true); }
+    } else if(m.type === 'ready'){
+      this.ready = true; $('prog').classList.add('hide');
+      if(!rec.on && !busy) setStatus('Transcriber ready. Tap the red button and start talking.');
+      pump();
+    } else {
+      const j = this.jobs.get(m.id); if(!j) return; this.jobs.delete(m.id);
+      m.type === 'result' ? j.res({words:m.words, ctc:m.ctc}) : j.rej(new Error(m.msg));
+    }
+  },
+  run(audio){
+    if(window.VERBATIM_ENGINE) return window.VERBATIM_ENGINE(audio);
+    this.start();
+    const id = ++this.n;
+    return new Promise((res, rej) => { this.jobs.set(id, {res, rej}); this.w.postMessage({type:'run', id, audio, opts:this.opts()}); });
+  }
+};
+
+/* ---------- audio helpers ---------- */
+class Resampler {
+  constructor(rate){ this.r = rate / SR; this.pos = 0; this.buf = new Float32Array(0); }
+  push(x){
+    const b = new Float32Array(this.buf.length + x.length); b.set(this.buf); b.set(x, this.buf.length);
+    const out = []; let p = this.pos; const r = this.r;
+    while(p + r <= b.length){
+      const a = Math.floor(p), z = Math.floor(p + r); let s = 0;
+      for(let i = a; i < z; i++) s += b[i];
+      out.push(z > a ? s / (z - a) : b[a]); p += r;
+    }
+    const k = Math.floor(p); this.buf = b.slice(k); this.pos = p - k;
+    return Float32Array.from(out);
+  }
+}
+class Tape {
+  constructor(){ this.c = []; this.len = 0; }
+  push(x){ if(x.length){ this.c.push(x); this.len += x.length; } }
+  slice(a, b){
+    a = Math.max(0, a); b = Math.min(this.len, b); const o = new Float32Array(Math.max(0, b - a)); let off = 0, w = 0;
+    for(const ch of this.c){ const s = off, e = off + ch.length; off = e; if(e <= a) continue; if(s >= b) break; const x = ch.subarray(Math.max(0, a - s), Math.min(ch.length, b - s)); o.set(x, w); w += x.length; }
+    return o;
+  }
+}
+function toWav(f){
+  const b = new ArrayBuffer(44 + f.length*2), v = new DataView(b), w = (o, s) => [...s].forEach((c,i) => v.setUint8(o+i, c.charCodeAt(0)));
+  w(0,'RIFF'); v.setUint32(4, 36 + f.length*2, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,SR,true); v.setUint32(28,SR*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40, f.length*2, true);
+  for(let i = 0; i < f.length; i++){ const s = Math.max(-1, Math.min(1, f[i])); v.setInt16(44 + i*2, s < 0 ? s*0x8000 : s*0x7fff, true); }
+  return new Blob([b], {type:'audio/wav'});
+}
+
+/* ---------- phrase detector: sends audio off every time you pause ---------- */
+const FR = 320; // 20 ms frames
+class Segmenter {
+  constructor(onPhrase){ this.cb = onPhrase; this.fdb = []; this.rest = new Float32Array(0); this.floor = null; this.on = false; this.run = 0; this.lastEnd = 0; this.lvl = -90; }
+  push(x){
+    const b = new Float32Array(this.rest.length + x.length); b.set(this.rest); b.set(x, this.rest.length);
+    let i = 0;
+    for(; i + FR <= b.length; i += FR){ let s = 0; for(let j = i; j < i + FR; j++) s += b[j]*b[j]; this.frame(10*Math.log10(s/FR + 1e-12)); }
+    this.rest = b.slice(i);
+  }
+  frame(db){
+    const idx = this.fdb.length; this.fdb.push(db); this.lvl = db;
+    if(this.floor === null) this.floor = db;
+    const speech = db > this.floor + 9 && db > -62;
+    if(db < this.floor) this.floor = this.floor*0.7 + db*0.3; else this.floor += speech ? 0.002 : 0.02;
+    if(!this.on){
+      if(speech){ if(++this.run >= 3){ this.on = true; this.start = Math.max(this.lastEnd, idx - 15); this.last = idx; this.sp = this.run; this.sil = 0; } }
+      else this.run = 0;
+      return;
+    }
+    if(speech){ this.last = idx; this.sp++; this.sil = 0; } else this.sil++;
+    if(this.sil >= 28) this.emit(this.start, this.last + 10);
+    else if(idx - this.start >= 1000){ // 20 s without a pause: cut at the quietest moment
+      let best = idx - 25, bd = Infinity;
+      for(let k = idx - 200; k < idx - 25; k++) if(this.fdb[k] < bd){ bd = this.fdb[k]; best = k; }
+      this.emit(this.start, best); this.on = true; this.start = best; this.sp = 10; this.sil = 0; this.last = idx;
+    }
+  }
+  emit(a, b){ b = Math.min(b, this.fdb.length); if(this.sp >= 12) this.cb(a*FR, b*FR); this.lastEnd = b; this.on = false; this.run = 0; }
+  flush(){ if(this.on) this.emit(this.start, this.fdb.length); }
+}
+
+/* ---------- reading the voice: loudness, pitch, voicing, length per word ---------- */
+function acf(x, i, W){
+  const rs = new Float32Array(229); let best = 0;
+  for(let L = 40; L <= 228; L++){
+    let s = 0, e1 = 0, e2 = 0;
+    for(let j = i; j < i + W - L; j++){ const a = x[j], b = x[j+L]; s += a*b; e1 += a*a; e2 += b*b; }
+    rs[L] = s / Math.sqrt(e1*e2 + 1e-12); if(rs[L] > best) best = rs[L];
+  }
+  // first strong peak = the real pitch (avoids octave mistakes)
+  for(let L = 41; L < 228; L++) if(rs[L] >= best*0.9 && rs[L] >= rs[L-1] && rs[L] >= rs[L+1]) return [rs[L], L];
+  return [best, 0];
+}
+function wordFeats(x, s, e){
+  let a = Math.max(0, Math.floor((s - 0.03)*SR)), b = Math.min(x.length, Math.ceil((e + 0.03)*SR));
+  if(b - a < 640){ const m = (a + b) >> 1; a = Math.max(0, m - 320); b = Math.min(x.length, a + 640); }
+  const dbs = [];
+  for(let i = a; i + 320 <= b; i += 160){ let q = 0; for(let j = i; j < i + 320; j++) q += x[j]*x[j]; dbs.push(10*Math.log10(q/320 + 1e-12)); }
+  if(!dbs.length) return {L:-100, P:0, V:0, D:0, T:20};
+  const mx = Math.max(...dbs), act = dbs.filter(d => d > mx - 15).sort((p, q) => q - p);
+  const top = act.slice(0, Math.max(1, Math.ceil(act.length*0.4)));
+  const L = top.reduce((p, q) => p + q, 0) / top.length;
+  let v = 0, n = 0; const ps = [];
+  for(let i = a, k = 0; i + 640 <= b; i += 320, k += 2){
+    if((dbs[k] ?? -100) < mx - 12) continue;
+    n++; const [r, lag] = acf(x, i, 640);
+    if(r > 0.5 && lag){ v++; ps.push(SR/lag); }
+  }
+  const tail = dbs.slice(-4), T = L - tail.reduce((p, q) => p + q, 0)/tail.length;
+  return {L, P:median(ps) || 0, V:n ? v/n : 0, D:act.length*0.01, T};
+}
+
+/* ---------- keeping slang: compare what Whisper wrote with what was actually heard ---------- */
+function phon(t){
+  let x = t.toLowerCase().replace(/[^a-z]/g, '');
+  x = x.replace(/ough/g,'o').replace(/augh/g,'o').replace(/gh/g,'').replace(/ph/g,'f').replace(/ck/g,'k').replace(/c(?=[eiy])/g,'s').replace(/[cq]/g,'k')
+       .replace(/x/g,'ks').replace(/z/g,'s').replace(/^wh/,'w').replace(/^kn/,'n').replace(/^wr/,'r').replace(/tion/g,'shn')
+       .replace(/(ee|ea|ie)/g,'i').replace(/oo/g,'u').replace(/ou/g,'u').replace(/uh$|ah$/,'a').replace(/y$/,'i');
+  if(x.length > 3) x = x.replace(/e$/, '');
+  return x.replace(/(.)\1+/g, '$1');
+}
+function lev(a, b){ const m = a.length, n = b.length; if(!m || !n) return Math.max(m, n); let p = Array.from({length:n + 1}, (_, j) => j);
+  for(let i = 1; i <= m; i++){ const q = [i]; for(let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j-1] + 1, p[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); p = q; } return p[n]; }
+const pd = (a, b) => { const x = phon(a), y = phon(b); return lev(x, y) / Math.max(1, x.length, y.length); };
+const sylls = t => (t.toLowerCase().replace(/e\b/g, '').match(/[aeiouy]+/g) || []).length || 1;
+const myWords = () => S.mywords.split(/[,\n]+/).map(w => w.trim()).filter(Boolean);
+function mergeHeard(ws, cs){
+  if(!cs || !cs.length || !S.phon) return ws;
+  const map = ws.map(w => {
+    let best = -1, bo = 0;
+    cs.forEach((c, j) => { const o = Math.min(w.e, c.e) - Math.max(w.s, c.s); if(o > bo){ bo = o; best = j; } });
+    if(best < 0){ const mid = (w.s + w.e)/2; cs.forEach((c, j) => { const dd = Math.abs((c.s + c.e)/2 - mid); if(dd < 0.15 && (best < 0 || dd < Math.abs((cs[best].s + cs[best].e)/2 - mid))) best = j; }); }
+    return best;
+  });
+  const out = [], mine = myWords();
+  for(let i = 0; i < ws.length;){
+    let k = i; while(k + 1 < ws.length && map[k + 1] === map[i] && map[i] >= 0) k++;
+    const grp = ws.slice(i, k + 1), j = map[i];
+    if(j < 0){ out.push(...grp); i = k + 1; continue; }
+    const c = cs[j], heard = c.t.replace(/[^a-z']/g, ''), said = grp.map(w => w.t.trim()).join(' ');
+    const bareSaid = said.toLowerCase().replace(/[^a-z' -]/g, '');
+    const lastP = (grp[grp.length - 1].t.trim().match(/[.,!?;:]+$/) || [''])[0];
+    const firstCap = /^[A-Z]/.test(said) && !/^I\b/.test(said);
+    const fit = pd(heard, bareSaid);
+    let pick = null, how = '';
+    if(heard.length >= 2 && fit > 0.2){
+      let m = null, md = 1;
+      for(const w of mine){ const dd = pd(heard, w); if(dd < md){ md = dd; m = w; } }
+      if(m && md <= 0.34 && md < fit - 0.1 && m.toLowerCase() !== bareSaid){ pick = m; how = 'mine'; }
+      else if(fit > 0.6 && sylls(bareSaid) > sylls(heard)){ pick = heard; how = 'ph'; }
+    }
+    if(pick){
+      const t = (firstCap ? pick[0].toUpperCase() + pick.slice(1) : pick) + lastP;
+      out.push({t:' ' + t, s:grp[0].s, e:grp[grp.length - 1].e, ph:how === 'ph', was:said, cs:c.s, ce:c.e, runs:c.runs});
+    } else {
+      grp.forEach(w => { if(grp.length === 1){ w.cs = c.s; w.ce = c.e; w.runs = c.runs; } out.push(w); });
+    }
+    i = k + 1;
+  }
+  return out;
+}
+
+/* ---------- deciding the look of every word ---------- */
+const FUNC = new Set('a an the and or but of to in on at for is it i you he she we they that this with as was be are so um uh like just my me'.split(' '));
+const dur = w => w.f.C || w.f.D;
+const letters = t => (t.match(/[\p{L}\p{N}]/gu) || []).length;
+const bare = t => t.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
+
+function baseline(words){
+  const Ls = words.map(w => w.f.L).filter(v => v > -90);
+  const Ps = words.filter(w => w.f.V > 0.4 && w.f.P).map(w => w.f.P);
+  const dp = words.filter(w => letters(w.t) && dur(w)).map(w => dur(w) / letters(w.t));
+  let L = median(Ls), P = median(Ps), dpc = median(dp);
+  const n = Ls.length;
+  if(BASE && BASE.n){
+    const k = Math.min(BASE.n, 40), t = k + n;
+    L = isNaN(L) ? BASE.L : (BASE.L*k + L*n)/t;
+    P = isNaN(P) ? BASE.P : (BASE.P*k + P*n)/t;
+    dpc = isNaN(dpc) ? BASE.dpc : (BASE.dpc*k + dpc*n)/t;
+  }
+  return {L: isNaN(L) ? -30 : L, P: P || 0, dpc: dpc || 0.07, n};
+}
+
+function styleAll(words){
+  const B = baseline(words), N = words.length, out = [];
+  const emK = 1.9 - S.emph*0.12; // slider 0..10 → harder..easier
+  const scores = words.map((w, i) => {
+    const nb = []; for(let j = Math.max(0, i - 4); j <= Math.min(N - 1, i + 4); j++) if(j !== i) nb.push(words[j]);
+    const lL = median(nb.map(x => x.f.L)), lP = median(nb.filter(x => x.f.V > 0.4 && x.f.P).map(x => x.f.P));
+    const dl = isNaN(lL) ? 0 : w.f.L - lL;
+    const dp = (w.f.V > 0.4 && w.f.P && lP) ? (w.f.P - lP)/lP : 0;
+    const len = letters(w.t) || 1, st = dur(w)/len/B.dpc;
+    if(dl < 2 && dp < 0.1) return 0;
+    let sc = Math.max(0, dl)/2.5 + Math.max(0, dp)/0.1 + Math.max(0, st - 1.2)/0.6;
+    if(FUNC.has(bare(w.t))) sc -= 1;
+    return sc;
+  });
+  const cutoff = [...scores].sort((a, b) => b - a)[Math.floor(N*0.15)] ?? 0; // never emphasise more than ~15% of words
+  for(let i = 0; i < N; i++){
+    const w = words[i], nx = words[i+1], d = w.f.L - B.L, o = {};
+    if(d >= S.shout) o.cap = true;
+    if(d >= S.shout + 6) o.bold = true;
+    if(!o.cap){
+      if(w.f.V < 0.35 && d < -3) o.size = 'w';
+      else if(d <= -S.quiet) o.size = 'q';
+      const sc = scores[i];
+      if(sc >= emK*2 && sc >= cutoff && sc > 0) o.bold = true;
+      else if(sc >= emK && sc >= cutoff && sc > 0) o.ital = true;
+    }
+    // cut off mid-word
+    let t = w.t.trim();
+    if(/[-–—]+$/.test(t)) o.cut = true;
+    const a = bare(t), b = nx ? bare(nx.t) : '';
+    if(nx && a && b.length > a.length && b.startsWith(a) && (a.length >= 2 || a === 'i') && a.length <= 5) o.cut = true;
+    const gap = nx ? nx.s - w.e : 0;
+    if(S.acut && nx && w.f.T < 3 && gap >= 0.2 && gap < 1.2) o.cut = true;
+    // dragged out
+    // dragged out: one extra letter for roughly every 90 ms you held it past normal
+    const len = letters(t), D = dur(w), exp = len*B.dpc;
+    if(S.stretch && len >= 1 && len <= 9 && D > exp*1.9 && D - exp > 0.3){
+      const n = Math.round((D - exp*1.4)/0.09);
+      if(n >= 1){ o.stretch = Math.min(16, n); o.at = heldLetter(w); }
+    }
+    if(S.pause && nx){ if(gap >= 4) o.pause = 'p'; else if(gap >= 1.4) o.pause = '…'; }
+    out.push(o);
+  }
+  return {st:out, B};
+}
+
+// which sound was held: the letter with the longest time before the next one
+function heldLetter(w){
+  if(!w.runs || !w.runs.length) return null;
+  let best = null, bt = 0;
+  for(const [ch, t] of w.runs) if(/[a-z]/.test(ch) && /[aeiouyrlmnswh]/.test(ch) && t > bt){ bt = t; best = ch; }
+  return best;
+}
+function wordText(w, o){
+  let t = w.t.trim();
+  if(o.cut) t = t.replace(/[-–—.,!?;:]+$/, '') + '—';
+  if(o.stretch){
+    let at = -1;
+    if(o.at){ const v = 'aeiouy'.includes(o.at); at = t.toLowerCase().indexOf(o.at); if(at < 0 && v){ const m = t.match(/[aeiou]/i); at = m ? m.index : -1; } }
+    if(at < 0){ const g = t.match(/[aeiou]+/i); if(g) at = g.index + g[0].length - 1; else { const m = t.match(/[\p{L}](?=[^\p{L}]*$)/u); at = m ? m.index : -1; } }
+    if(at >= 0) t = t.slice(0, at + 1) + t[at].repeat(o.stretch) + t.slice(at + 1);
+  }
+  if(o.cap) t = t.toUpperCase();
+  return t;
+}
+
+function renderHTML(words, st, pending = 0){
+  let h = '<p>';
+  words.forEach((w, i) => {
+    const o = st[i]; let s = esc(wordText(w, o));
+    const cls = ['wd']; if(o.cap) cls.push('cap'); if(o.size) cls.push(o.size); if(w.ph) cls.push('ph');
+    s = `<span class="${cls.join(' ')}" data-i="${i}"${w.was ? ` title="Whisper heard: ${esc(w.was)}"` : ''}>${s}</span>`;
+    if(o.ital) s = `<i>${s}</i>`;
+    if(o.bold) s = `<b>${s}</b>`;
+    h += s;
+    if(o.pause === 'p') h += '</p><p>';
+    else h += (o.pause === '…' ? ' … ' : (o.cut ? ' ' : ' '));
+  });
+  for(let k = 0; k < pending; k++) h += '<span class="pend">●●●</span> ';
+  return h + '</p>';
+}
+function renderPlain(words, st){
+  let out = '', open = '';
+  words.forEach((w, i) => {
+    const o = st[i]; let t = wordText(w, o);
+    if(o.bold) t = `**${t}**`; else if(o.ital) t = `_${t}_`;
+    const mark = o.size === 'w' ? '°°' : o.size === 'q' ? '°' : '';
+    if(mark !== open){ if(open) out = out.trimEnd() + open + ' '; if(mark) out += mark; open = mark; }
+    out += t + (o.pause === 'p' ? '\n\n' : o.pause === '…' ? ' … ' : ' ');
+  });
+  if(open) out = out.trimEnd() + open;
+  return out.trim();
+}
+
+/* ---------- views ---------- */
+let cur = null;      // entry being shown
+let curAudio = null; // Float32Array of it (live) for nothing else
+let pending = 0, busy = false;
+const setStatus = (h, html) => { html ? $('status').innerHTML = h : $('status').textContent = h; };
+
+async function showList(){
+  cur = null; $('entryView').classList.add('hide'); $('listView').classList.remove('hide'); $('back').classList.add('hide');
+  $('hd').innerHTML = 'Verbatim<span>.</span>'; $('sub').textContent = 'Talk. It writes down how you said it.';
+  const es = ((await getEntries()) || []).sort((a, b) => b.created - a.created);
+  const L = $('list');
+  if(!es.length){
+    L.innerHTML = `<div class="empty"><h2>Your diary is empty</h2><p style="margin:0 0 14px;color:var(--mut)">Hit the red button and just talk: stutters, yelling, whispers and all. Here's what it does with your voice:</p>
+    <dl class="legend"><dt>Yelling</dt><dd><span class="cap">I SAID NO</span></dd><dt>Whispering</dt><dd><span class="w">don't tell anyone</span></dd><dt>Leaning on a word</dt><dd>that was <b>so</b> good</dd><dt>Cutting off</dt><dd>I was go— going home</dd><dt>Dragging it out</dt><dd>it took a looooong time</dd><dt>Slang</dt><dd>bruh that's my cuh</dd></dl></div>`;
+    return;
+  }
+  L.innerHTML = es.map(e => {
+    const d = new Date(e.created);
+    const prev = e.words ? e.words.slice(0, 40).map(w => w.t.trim()).join(' ') : '';
+    return `<button class="ent" data-id="${e.id}"><b>${esc(e.title || 'Untitled entry')}</b><small>${esc(d.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}))} · ${esc(d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}))} · ${e.words ? e.words.length : 0} words</small><p>${esc(prev)}</p></button>`;
+  }).join('');
+}
+
+function showEntry(e, live){
+  cur = e; $('listView').classList.add('hide'); $('entryView').classList.remove('hide'); $('back').classList.remove('hide');
+  $('hd').textContent = live ? 'Listening…' : 'Entry'; $('sub').textContent = new Date(e.created).toLocaleString([], {dateStyle:'full', timeStyle:'short'});
+  $('title').value = e.title || '';
+  $('tools').classList.toggle('hide', !!live);
+  $('text').contentEditable = 'false'; $('edit').textContent = 'Edit text';
+  paint();
+  loadPlayer();
+}
+function paint(){
+  if(!cur) return;
+  const words = cur.words;
+  if(cur.html && !rec.on){ $('text').innerHTML = cur.html; }
+  else { const {st} = styleAll(words); $('text').innerHTML = words.length || pending ? renderHTML(words, st, pending) : '<span style="color:var(--mut)">Start talking…</span>'; }
+  const secs = words.length ? words[words.length-1].e : 0;
+  $('meta').textContent = `${words.length} words · ${Math.floor(secs/60)}:${String(Math.round(secs%60)).padStart(2,'0')} of talking`;
+  drawStrip();
+}
+function drawStrip(){
+  const c = $('strip'), box = $('stripBox');
+  if(!cur || cur.words.length < 3){ box.classList.add('hide'); return; }
+  box.classList.remove('hide');
+  const W = c.clientWidth, H = 90, dpr = devicePixelRatio || 1; c.width = W*dpr; c.height = H*dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const {st, B} = styleAll(cur.words), probe = document.createElement('span'); document.body.appendChild(probe);
+  const col = k => { probe.style.color = `var(${k})`; return getComputedStyle(probe).color; };
+  const n = cur.words.length, bw = Math.max(1.5, W/n), mid = H/2;
+  g.fillStyle = col('--line'); g.fillRect(0, mid - 0.5, W, 1);
+  cur.words.forEach((w, i) => {
+    const d = Math.max(-18, Math.min(18, w.f.L - B.L)), h = Math.max(2, Math.abs(d)/18*(H/2 - 4)), o = st[i];
+    g.fillStyle = o.cap ? col('--loud') : (o.bold || o.ital) ? col('--emph') : o.size ? col('--soft') : col('--mut');
+    g.globalAlpha = (o.cap || o.bold || o.ital || o.size) ? 1 : 0.35;
+    g.fillRect(i*W/n, d >= 0 ? mid - h : mid, Math.max(1, bw - 1), h);
+  });
+  g.globalAlpha = 1; probe.remove();
+}
+let stripRO = new ResizeObserver(() => drawStrip()); stripRO.observe($('stripBox'));
+
+async function loadPlayer(){
+  const p = $('player'); p.classList.add('hide');
+  if(!cur || rec.on) return;
+  const a = await getAudio(cur.id);
+  if(a && a.blob){ if(p.src) URL.revokeObjectURL(p.src); p.src = URL.createObjectURL(a.blob); p.classList.remove('hide'); }
+}
+$('player').addEventListener('timeupdate', () => {
+  if(!cur) return; const t = $('player').currentTime;
+  document.querySelectorAll('.wd.on').forEach(x => x.classList.remove('on'));
+  const i = cur.words.findIndex(w => t >= w.s && t <= w.e + 0.05);
+  if(i >= 0){ const el = document.querySelector(`.wd[data-i="${i}"]`); if(el) el.classList.add('on'); }
+});
+$('text').addEventListener('click', e => {
+  const el = e.target.closest('.wd'); if(!el || !cur || $('text').isContentEditable || $('player').classList.contains('hide')) return;
+  const w = cur.words[+el.dataset.i]; if(!w) return;
+  const p = $('player'); p.currentTime = Math.max(0, w.s - 0.05); p.play().catch(() => {});
+});
+
+/* ---------- recording ---------- */
+const rec = {on:false};
+let queue = [], working = false, tape = null, seg = null, offset = 0, recogn = null, wake = null, t0 = 0, tick = null;
+
+function pump(){
+  if(working || !queue.length) return;
+  if(!engine.ready && !window.VERBATIM_ENGINE) return;
+  working = true;
+  const job = queue.shift();
+  Promise.resolve(engine.run(job.audio.slice())).then(r => {
+    const ws0 = Array.isArray(r) ? r : (r.words || []), ctc = Array.isArray(r) ? null : r.ctc;
+    const ws = mergeHeard(ws0.map(w => ({...w, s:w.s ?? 0, e:w.e ?? ((w.s ?? 0) + 0.3)})), ctc);
+    const clean = [];
+    for(const w of ws){
+      let t = (w.t || '').replace(/\[[^\]]*\]|\([^)]*\)/g, '').trim();
+      if(!t) continue;
+      // the letter-by-letter listener times words more tightly than Whisper, so prefer its timing
+      const s = w.cs != null ? Math.max(0, w.cs - 0.04) : (w.s ?? 0), e = w.ce != null ? w.ce + 0.06 : (w.e ?? (s + 0.3));
+      const f = wordFeats(job.audio, s, Math.max(e, s + 0.05));
+      if(w.ce) f.C = +(w.ce - w.cs).toFixed(3);
+      const o = {t, s:+(job.t + s).toFixed(3), e:+(job.t + Math.max(e, s + 0.05)).toFixed(3), f};
+      if(w.runs) o.runs = w.runs.map(r => [r[0], +r[1].toFixed(3)]);
+      if(w.ph) o.ph = 1;
+      if(w.was) o.was = w.was;
+      clean.push(o);
+    }
+    const txt = clean.map(w => w.t).join(' ').toLowerCase();
+    const junk = /^(thank you\.?|thanks for watching!?|you\.?|bye\.?|\.+)$/.test(txt) && job.audio.length < SR*1.5;
+    if(!junk) job.entry.words.push(...clean);
+  }).catch(err => { console.error(err); setStatus('Transcriber error: ' + err.message); })
+  .finally(() => { working = false; pending--; if(cur === job.entry) paint(); job.done(); pump(); });
+}
+function enqueue(entry, audio, tsec){
+  pending++;
+  return new Promise(done => { queue.push({entry, audio, t:tsec, done}); if(cur === entry) paint(); pump(); });
+}
+
+let phraseWaits = [];
+async function startRec(append){
+  if(rec.on) return;
+  engine.start();
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1}});
+  } catch(e){ setStatus('I need the microphone. Allow it in the browser and try again.'); return; }
+  const ctx = new AudioContext();
+  const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
+  const rs = new Resampler(ctx.sampleRate);
+  const entry = append && cur ? cur : {id:Date.now(), created:Date.now(), title:'', words:[]};
+  if(append && cur){ delete cur.html; const old = await getAudio(cur.id); offset = cur.words.length ? cur.words[cur.words.length-1].e + 1 : 0; rec.prev = old && old.blob; } else { offset = 0; rec.prev = null; }
+  tape = new Tape(); phraseWaits = [];
+  seg = new Segmenter((a, b) => phraseWaits.push(enqueue(entry, tape.slice(a, b), offset + a/SR)));
+  proc.onaudioprocess = ev => { const x = rs.push(ev.inputBuffer.getChannelData(0)); tape.push(x); seg.push(x); meter(seg.lvl, seg.floor); };
+  src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+  Object.assign(rec, {on:true, ctx, stream, proc, entry});
+  showEntry(entry, true);
+  $('rec').classList.add('live'); $('rec').textContent = 'STOP'; $('rec').setAttribute('aria-label', 'Stop recording');
+  t0 = Date.now(); tick = setInterval(() => { const s = Math.round((Date.now() - t0)/1000); setStatus(`<b>● ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</b> · listening${pending ? ` · writing ${pending} phrase${pending>1?'s':''}` : ''}${engine.ready ? '' : ' · transcriber still loading'}`, true); }, 300);
+  try { wake = await navigator.wakeLock?.request('screen'); } catch(e) {}
+  if(S.preview) startPreview();
+}
+async function stopRec(){
+  if(!rec.on) return;
+  clearInterval(tick); stopPreview();
+  seg.flush(); rec.proc.disconnect(); rec.stream.getTracks().forEach(t => t.stop()); rec.ctx.close();
+  rec.on = false; busy = true;
+  $('rec').classList.remove('live'); $('rec').textContent = 'REC'; $('needle').style.left = '50%'; $('rec').style.boxShadow = '';
+  try { wake && wake.release(); } catch(e) {}
+  const entry = rec.entry;
+  setStatus('Finishing the last words…');
+  await Promise.all(phraseWaits);
+  // learn your normal voice from this entry
+  if(entry.words.length >= 8){
+    const B = baseline(entry.words.filter(() => true));
+    const own = {L:median(entry.words.map(w => w.f.L)), P:median(entry.words.filter(w => w.f.V > 0.4 && w.f.P).map(w => w.f.P)) || (BASE && BASE.P) || 0};
+    const n0 = BASE ? Math.min(BASE.n, 400) : 0, n1 = entry.words.length;
+    BASE = BASE ? {L:(BASE.L*n0 + own.L*n1)/(n0+n1), P:own.P ? (BASE.P*n0 + own.P*n1)/(n0+n1) : BASE.P, dpc:(BASE.dpc*n0 + B.dpc*n1)/(n0+n1), n:n0+n1} : {L:own.L, P:own.P, dpc:B.dpc, n:n1};
+    saveBase();
+  }
+  let audio = tape.slice(0, tape.len);
+  if(rec.prev){ try { const old = await decodeTo16k(await rec.prev.arrayBuffer()); const gap = Math.max(0, Math.round(offset*SR) - old.length); const m = new Float32Array(old.length + gap + audio.length); m.set(old); m.set(audio, old.length + gap); audio = m; } catch(e) {} }
+  if(!entry.title && entry.words.length) entry.title = entry.words.slice(0, 7).map(w => w.t.trim()).join(' ').replace(/[.,!?;:—-]+$/, '');
+  if(entry.words.length){ await putEntry(entry); await putAudio(entry.id, toWav(audio)); }
+  busy = false;
+  setStatus(entry.words.length ? 'Saved. Tap any word to hear how you said it.' : 'I didn\'t catch any words. Try again a bit closer to the mic.');
+  if(entry.words.length) showEntry(entry, false); else showList();
+}
+function meter(db, floor){
+  const ref = (BASE && BASE.L) || (floor !== null ? floor + 25 : -30);
+  const d = db - ref, x = Math.max(0, Math.min(1, (d + 20)/32)); // −20 dB … +12 dB across the bar
+  $('needle').style.left = `calc(${(x*100).toFixed(1)}% - 2px)`;
+  const g = Math.max(0, Math.min(1, (db - (floor ?? -70))/40));
+  $('rec').style.boxShadow = `0 0 0 ${Math.round(g*16)}px rgba(255,59,48,.28)`;
+}
+function startPreview(){
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition; if(!R) return;
+  try {
+    recogn = new R(); recogn.continuous = true; recogn.interimResults = true; recogn.lang = S.lang === 'serbian' ? 'sr-RS' : 'en-US';
+    recogn.onresult = e => { let t = ''; for(let i = e.resultIndex; i < e.results.length; i++) t += e.results[i][0].transcript; $('draft').textContent = t; };
+    recogn.onend = () => { if(rec.on && recogn) try { recogn.start(); } catch(e) {} };
+    recogn.start();
+  } catch(e) { recogn = null; }
+}
+function stopPreview(){ if(recogn){ const r = recogn; recogn = null; try { r.stop(); } catch(e) {} } $('draft').textContent = ''; }
+
+/* ---------- transcribe an existing recording ---------- */
+async function decodeTo16k(buf){
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  const ab = await ac.decodeAudioData(buf); ac.close();
+  const off = new OfflineAudioContext(1, Math.ceil(ab.duration*SR), SR);
+  const s = off.createBufferSource(); s.buffer = ab; s.connect(off.destination); s.start();
+  return (await off.startRendering()).getChannelData(0).slice();
+}
+$('imp').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0]; $('file').value = ''; if(!f || rec.on) return;
+  engine.start(); busy = true; setStatus('Reading the recording…');
+  let audio; try { audio = await decodeTo16k(await f.arrayBuffer()); } catch(e){ busy = false; setStatus('I couldn\'t read that file.'); return; }
+  const entry = {id:Date.now(), created:f.lastModified || Date.now(), title:f.name.replace(/\.[^.]+$/, ''), words:[]};
+  const waits = [], sg = new Segmenter((a, b) => waits.push(enqueue(entry, audio.slice(a, b), a/SR)));
+  showEntry(entry, true); $('hd').textContent = 'Transcribing…';
+  for(let i = 0; i < audio.length; i += 4096) sg.push(audio.subarray(i, i + 4096));
+  sg.flush();
+  const iv = setInterval(() => setStatus(`Writing it out: <b>${waits.length - pending} / ${waits.length}</b> phrases${engine.ready ? '' : ' · transcriber loading'}`, true), 300);
+  await Promise.all(waits); clearInterval(iv); busy = false;
+  if(entry.words.length){ await putEntry(entry); await putAudio(entry.id, toWav(audio)); setStatus('Saved.'); showEntry(entry, false); }
+  else { setStatus('No speech found in that file.'); showList(); }
+};
+
+/* ---------- entry tools ---------- */
+$('rec').onclick = () => rec.on ? stopRec() : startRec(false);
+$('more').onclick = () => startRec(true);
+$('back').onclick = () => { if(!rec.on) showList(); };
+$('title').oninput = () => { if(cur){ cur.title = $('title').value; if(!rec.on) putEntry(cur); } };
+$('edit').onclick = () => {
+  const t = $('text');
+  if(t.isContentEditable){ t.contentEditable = 'false'; cur.html = t.innerHTML; putEntry(cur); $('edit').textContent = 'Edit text'; setStatus('Edits saved. (Edited entries keep their formatting as you left it.)'); }
+  else { t.contentEditable = 'true'; t.focus(); $('edit').textContent = 'Save edits'; }
+};
+$('copy').onclick = async () => {
+  const {st} = styleAll(cur.words), html = cur.html || renderHTML(cur.words, st), plain = cur.html ? $('text').innerText : renderPlain(cur.words, st);
+  try { await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html], {type:'text/html'}), 'text/plain':new Blob([plain], {type:'text/plain'})})]); setStatus('Copied, with the formatting.'); }
+  catch(e){ try { await navigator.clipboard.writeText(plain); setStatus('Copied as text: **bold**, _italic_, °quiet°, °°whisper°°.'); } catch(e2){ setStatus('Copy was blocked by the browser.'); } }
+};
+const pageCSS = `body{font:20px/1.75 Literata,Georgia,serif;max-width:720px;margin:40px auto;padding:0 18px;color:#111}h1,h2{font-family:system-ui,sans-serif}.q{font-size:.8em}.w{font-size:.66em;opacity:.72}.cap{color:#d42a20}.meta{color:#666;font:14px system-ui}p{margin:0 0 .9em}`;
+function entryHTML(e){ const {st} = styleAll(e.words); return `<h2>${esc(e.title || 'Untitled entry')}</h2><div class="meta">${esc(new Date(e.created).toLocaleString())}</div>${e.html || renderHTML(e.words, st)}`; }
+function download(name, html){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`<!DOCTYPE html><meta charset="utf-8"><title>${esc(name)}</title><style>${pageCSS}</style>${html}`], {type:'text/html'}));
+  a.download = name.replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 60) + '.html'; document.body.appendChild(a); a.click(); a.remove();
+}
+$('dl').onclick = () => download(cur.title || 'Verbatim entry', entryHTML(cur));
+$('expAll').onclick = async () => { const es = ((await getEntries()) || []).sort((a, b) => a.created - b.created); download('Verbatim diary', '<h1>Diary</h1>' + es.map(entryHTML).join('<hr>')); };
+let delArm = 0;
+$('del').onclick = async () => {
+  if(Date.now() - delArm > 3000){ delArm = Date.now(); $('del').textContent = 'Tap again to delete'; setTimeout(() => $('del').textContent = 'Delete', 3000); return; }
+  await delEntry(cur.id); setStatus('Entry deleted.'); showList();
+};
+
+/* ---------- settings sheet ---------- */
+const bind = () => {
+  $('sShout').value = S.shout; $('sQuiet').value = S.quiet; $('sEmph').value = S.emph;
+  $('vShout').textContent = `${S.shout} dB louder than normal`; $('vQuiet').textContent = `${S.quiet} dB quieter than normal`;
+  $('vEmph').textContent = ['off-ish','very picky','picky','picky','steady','balanced','balanced','eager','eager','very eager','max'][S.emph];
+  $('oStretch').checked = S.stretch; $('oPause').checked = S.pause; $('oAcut').checked = S.acut; $('oPreview').checked = S.preview;
+  $('oPhon').checked = S.phon; if(document.activeElement !== $('oMine')) $('oMine').value = S.mywords;
+  $('oModel').value = S.model; $('oLang').value = S.lang; $('oGpu').checked = S.gpu;
+  $('baseNote').textContent = BASE ? `Your normal voice is learned from ${BASE.n} words so far.` : 'It hasn\'t learned your normal voice yet. It starts after your first entry.';
+};
+const live = () => { saveS(); bind(); if(cur) paint(); };
+$('sShout').oninput = e => { S.shout = +e.target.value; live(); };
+$('sQuiet').oninput = e => { S.quiet = +e.target.value; live(); };
+$('sEmph').oninput = e => { S.emph = +e.target.value; live(); };
+[['oStretch','stretch'],['oPause','pause'],['oAcut','acut'],['oPreview','preview']].forEach(([id, k]) => $(id).onchange = e => { S[k] = e.target.checked; live(); });
+$('oPhon').onchange = e => { S.phon = e.target.checked; saveS(); bind(); };
+$('oMine').oninput = e => { S.mywords = e.target.value; saveS(); };
+$('oModel').onchange = e => { S.model = e.target.value; saveS(); engine.restart(); };
+$('oGpu').onchange = e => { S.gpu = e.target.checked; saveS(); engine.restart(); };
+$('oLang').onchange = e => { S.lang = e.target.value; saveS(); };
+$('resetBase').onclick = () => { BASE = null; saveBase(); bind(); if(cur) paint(); };
+$('gear').onclick = () => { bind(); $('sheet').classList.remove('hide'); };
+$('close').onclick = () => $('sheet').classList.add('hide');
+$('sheet').onclick = e => { if(e.target.id === 'sheet') $('sheet').classList.add('hide'); };
+
+window.VB = {mergeHeard, pd, phon, styleAll, renderHTML, renderPlain, wordFeats, Segmenter, get cur(){ return cur; }, get BASE(){ return BASE; }};
+showList();
+engine.start();
+}
+</script>
+</body>
+</html>
