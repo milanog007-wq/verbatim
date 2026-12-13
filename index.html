@@ -153,7 +153,7 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
     <dt>Yelling</dt><dd><span class="cap">CAPITALS</span></dd>
     <dt>Quiet</dt><dd><span class="q">smaller letters</span></dd>
     <dt>Whispering</dt><dd><span class="w">tiny faded letters</span></dd>
-    <dt>Leaning on a word</dt><dd><i>italic</i> → <b>bold</b></dd>
+    <dt>Leaning on a word</dt><dd><i>italic</i></dd>
     <dt>Cut yourself off</dt><dd>I was go— going</dd>
     <dt>Dragging a word out</dt><dd>a looooong time</dd>
     <dt>Slang</dt><dd>bruh, cuh, finna (kept)</dd>
@@ -510,13 +510,11 @@ function styleAll(words){
   for(let i = 0; i < N; i++){
     const w = words[i], nx = words[i+1], d = w.f.L - B.L, o = {};
     if(d >= S.shout) o.cap = true;
-    if(d >= S.shout + 6) o.bold = true;
     if(!o.cap){
       if(w.f.V < 0.35 && d < -3) o.size = 'w';
       else if(d <= -S.quiet) o.size = 'q';
       const sc = scores[i];
-      if(sc >= emK*2 && sc >= cutoff && sc > 0) o.bold = true;
-      else if(sc >= emK && sc >= cutoff && sc > 0) o.ital = true;
+      if(sc >= emK && sc >= cutoff && sc > 0) o.ital = true;
     }
     // cut off mid-word
     let t = w.t.trim();
@@ -599,7 +597,7 @@ async function showList(){
   const L = $('list');
   if(!es.length){
     L.innerHTML = `<div class="empty"><h2>Your diary is empty</h2><p style="margin:0 0 14px;color:var(--mut)">Hit the red button and just talk: stutters, yelling, whispers and all. Here's what it does with your voice:</p>
-    <dl class="legend"><dt>Yelling</dt><dd><span class="cap">I SAID NO</span></dd><dt>Whispering</dt><dd><span class="w">don't tell anyone</span></dd><dt>Leaning on a word</dt><dd>that was <b>so</b> good</dd><dt>Cutting off</dt><dd>I was go— going home</dd><dt>Dragging it out</dt><dd>it took a looooong time</dd><dt>Slang</dt><dd>bruh that's my cuh</dd></dl></div>`;
+    <dl class="legend"><dt>Yelling</dt><dd><span class="cap">I SAID NO</span></dd><dt>Whispering</dt><dd><span class="w">don't tell anyone</span></dd><dt>Leaning on a word</dt><dd>that was <i>so</i> good</dd><dt>Cutting off</dt><dd>I was go— going home</dd><dt>Dragging it out</dt><dd>it took a looooong time</dd><dt>Slang</dt><dd>bruh that's my cuh</dd></dl></div>`;
     return;
   }
   L.innerHTML = es.map(e => {
